@@ -1,0 +1,16 @@
+{
+  "name": "clash-web-manager",
+  "version": "1.0.0",
+  "description": "Linux web manager for a Clash-compatible core",
+  "main": "server.js",
+  "scripts": {
+    "start": "node server.js"
+  },
+  "keywords": [],
+  "author": "",
+  "type": "commonjs",
+  "dependencies": {
+    "yaml": "^2.9.1"
+  },
+  "private": "true"
+}

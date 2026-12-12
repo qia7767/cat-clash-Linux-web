@@ -1,0 +1,16 @@
+{
+  "web": {
+    "host": "0.0.0.0",
+    "port": 8787,
+    "password_file": "runtime/web-password"
+  },
+  "core": {
+    "controller_host": "0.0.0.0",
+    "controller_port": 19090,
+    "mixed_port": 7893,
+    "allow_lan": false
+  },
+  "ui": {
+    "language": "zh-CN"
+  }
+}

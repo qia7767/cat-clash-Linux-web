@@ -1,0 +1,3 @@
+'use strict';
+const form=document.querySelector('#login-form'),input=document.querySelector('#login-token'),error=document.querySelector('#login-error'),button=document.querySelector('#login-submit');
+form.addEventListener('submit',async e=>{e.preventDefault();button.disabled=true;button.textContent='正在登录…';error.hidden=true;try{const response=await fetch('/api/login',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({token:input.value})});const result=await response.json();if(!response.ok)throw Error(result.error||'登录失败');input.value='';window.location.assign('/')}catch(e){error.textContent=e.message;error.hidden=false;input.focus()}finally{button.disabled=false;button.textContent='登录'}});
