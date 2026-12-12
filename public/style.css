@@ -31,3 +31,6 @@ body:has(#overview:not([hidden])) #subtitle{display:none}
 
 /* Separate proxy controls from cards without a divider line. */
 .proxy-toolbar{border-bottom:0;margin-bottom:4px}
+
+/* Center mode controls within the overview card. */
+.cards article:first-child .mode-buttons{flex:1;align-items:center;justify-content:center}

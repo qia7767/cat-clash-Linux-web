@@ -1,45 +1,110 @@
-# Cat ClashLinuxweb
+<div align="center">
+  <img src="public/cat-logo.png" alt="Cat Clash 小蓝猫" width="120" />
+  <h1>Cat Clash Linux Web</h1>
+  <p>轻量、便携的 Linux 代理管理面板，基于 Mihomo 内核。</p>
+  <p>
+    <a href="https://github.com/qia7767/cat-clash-Linux-web/releases">下载发行版</a> ·
+    <a href="#快速开始">快速开始</a> ·
+    <a href="#配置说明">配置说明</a> ·
+    <a href="#从源码运行">从源码运行</a>
+  </p>
+</div>
 
-Linux x86_64 便携网页管理器，基于 clash-web-manager，使用 Mihomo 内核。发行包自带 Linux Node.js、Mihomo 与依赖，无需安装 Node.js 或 npm；源码仓库不包含这些运行时二进制。已在 Ubuntu 22.04 x86_64 测试；其他发行版需兼容其 glibc 和系统库。
+## 界面预览
 
-## 启动
+![Cat Clash Linux Web 概览页面](docs/overview.png)
 
-解压发行包，进入目录，设置管理密码后运行：
+## 功能
 
-```sh
+- **便携运行**：Linux x86_64 发行包包含 Node.js、Mihomo 和依赖，无需系统安装 Node.js 或 npm。配置和运行数据保存在程序目录中。
+- **配置管理**：导入 Clash YAML 文件或 HTTPS 订阅，支持更新、切换和删除；没有配置时也可以直连模式启动内核。
+- **代理控制**：切换规则、全局和直连模式，选择策略组和节点，测试节点延迟。
+- **连接与规则**：查看活动连接、流量、速率、链路和规则，搜索并关闭连接；已关闭记录保留在当前页面。
+- **多语言**：支持简体中文和英文，每个浏览器可以保存自己的语言偏好。
+
+## 快速开始
+
+### 1. 下载并解压
+
+从 [Releases](https://github.com/qia7767/cat-clash-Linux-web/releases) 下载 `cat-clashLinuxweb-linux-x64.tar.gz`：
+
+```bash
+tar -xzf cat-clashLinuxweb-linux-x64.tar.gz
+cd cat-clashLinuxweb
+```
+
+发行包适用于 **Linux x86_64**，已在 Ubuntu 22.04 测试。其他发行版需要兼容包内 Node.js 所需的系统库。
+
+### 2. 设置密码并启动
+
+```bash
 mkdir -p runtime
 chmod 700 runtime
 umask 077
-printf '%s' '替换为自己的强密码' > runtime/web-password
+printf '%s' '替换成你的管理密码' > runtime/web-password
 ./start.sh
 ```
 
-浏览器访问 `http://Linux机器IP:8787`。也可通过 `CLASH_WEB_PASSWORD` 环境变量设置密码，它优先于密码文件。密码文件存在但为空时无需登录；密码文件不存在时程序拒绝启动。`./start.sh` 前台运行，按 Ctrl+C 停止；`./stop.sh` 停止当前目录的管理器；`./restart.sh` 停止后在后台启动，日志写入 `runtime/manager.log`。停止或重启管理器也会停止它启动的内核。迁移时复制整个目录；`runtime/` 包含订阅地址、配置和密码，应妥善保护。
+在浏览器访问 `http://Linux机器IP:8787`，输入管理密码。`start.sh` 在前台运行，按 `Ctrl+C` 可停止。
 
-默认管理端口 8787，控制接口默认监听所有 IPv4 地址的 19090，代理混合端口 7893 且默认不允许局域网代理。管理端口、监听地址和控制端口可分别用 `CLASH_WEB_PORT`、`CLASH_WEB_HOST`、`CLASH_CONTROLLER_PORT` 设置。HTTP 不加密密码或订阅内容，应仅用于可信网络，远程访问请使用 SSH 隧道或 HTTPS 反向代理。
+> 密码文件存在但为空时，网页无需登录；文件不存在时，管理器不会启动。关闭登录后，能访问管理端口的设备都可以控制程序。
 
-支持 Clash YAML 文件与 HTTPS 订阅、配置切换、内核启停、模式和策略选择、连接和规则查看。未整合系统代理、TUN 管理及开机自启；管理进程退出时会停止其启动的内核。订阅需为 Clash YAML，不支持通用订阅转换。
+### 3. 管理进程
 
-使用 Mihomo v1.19.34 和 Node.js v24.23.0。内核取自虚拟机上参考 Cat Clash 项目构建所用的 Linux sidecar。
+```bash
+./stop.sh       # 停止当前目录的管理器
+./restart.sh    # 停止后在后台启动管理器
+```
 
-没有导入配置时也可以启动内核，此时使用默认直连规则；导入配置后可切换到所需配置。删除当前配置时，运行中的内核会切换到剩余配置或默认直连配置。
+`restart.sh` 的输出记录在 `runtime/manager.log`。停止或重启管理器时，它启动的内核也会停止；需要时可在网页中重新启动内核。
 
-## 统一设置
+## 配置说明
 
-项目根目录的 `settings.json` 集中设置管理监听、密码文件位置、内核端口和默认语言。相对路径以项目目录为准。修改此文件后重启管理程序；网页上的代理监听设置会写回此文件。
+程序设置集中在项目根目录的 [`settings.json`](settings.json)：
 
-`ui.language` 支持 `zh-CN` 和 `en`，只对未保存语言偏好的浏览器生效；网页中选择语言后，浏览器自己的选择优先。`CLASH_WEB_HOST`、`CLASH_WEB_PORT`、`CLASH_CONTROLLER_PORT` 和 `CLASH_WEB_PASSWORD` 环境变量优先于文件。设置 `CLASH_WEB_PASSWORD` 为空，或将指定的密码文件清空，会关闭网页登录；所有能够连接管理端口的人都能控制代理。
+| 设置 | 默认值 | 说明 |
+| --- | --- | --- |
+| `web.host` | `0.0.0.0` | 网页管理器监听地址 |
+| `web.port` | `8787` | 网页管理端口 |
+| `web.password_file` | `runtime/web-password` | 网页管理密码文件 |
+| `core.controller_host` | `0.0.0.0` | Mihomo 控制接口监听地址 |
+| `core.controller_port` | `19090` | Mihomo 控制接口端口 |
+| `core.mixed_port` | `7893` | HTTP / SOCKS 混合代理端口 |
+| `core.allow_lan` | `false` | 是否允许局域网设备使用代理端口 |
+| `ui.language` | `zh-CN` | 默认语言，可设为 `zh-CN` 或 `en` |
 
-如果 `settings.json` 不存在，程序会按默认设置创建该文件。
+修改配置文件后重启管理器。网页中的代理监听设置会写回该文件；浏览器里手动选择的语言优先于默认语言。`CLASH_WEB_HOST`、`CLASH_WEB_PORT`、`CLASH_CONTROLLER_PORT` 和 `CLASH_WEB_PASSWORD` 环境变量优先于文件中的相应设置。
 
-连接页面在显示时每两秒刷新，展示内核累计上传和下载、连接流量与采样速率，可搜索或关闭单条及全部连接。已关闭记录最多保留 500 条，仅保存在当前页面内，刷新或关闭页面后清空；未打开连接页面期间结束的连接无法记录。
+控制接口使用 `runtime/controller-secret` 中自动生成的密钥，通过 `Authorization: Bearer <密钥>` 验证。控制接口与代理端口的局域网设置相互独立；将 `core.controller_host` 设为 `127.0.0.1` 可限制为本机访问。
 
-控制接口地址由 `core.controller_host` 设置，默认 `0.0.0.0`，仅本机访问可设为 `127.0.0.1`。控制接口使用 `runtime/controller-secret` 中的密钥（HTTP `Authorization: Bearer <密钥>`）；网页管理密码与此密钥是两回事。控制接口使用 HTTP，请限制于可信网络或使用安全隧道。代理端口的局域网开关 `core.allow_lan` 与控制接口设置互相独立。
+**网页和控制接口默认使用 HTTP，不加密密码或订阅内容。**请在可信网络中使用；跨网络访问时可使用 SSH 隧道或 HTTPS 反向代理，并按需限制防火墙。
+
+## 数据与连接记录
+
+`runtime/` 保存导入的配置、订阅信息、密码文件、控制密钥和运行日志。迁移时复制整个程序目录，并妥善保管该目录。
+
+连接页面每两秒刷新一次。已关闭记录最多保留 500 条，仅保存在当前页面；刷新或关闭页面后会清空，未打开连接页面期间结束的连接无法记录。
 
 ## 从源码运行
 
-源码仓库不包含 Node.js、Mihomo 二进制或 npm 依赖。在 Linux x86_64 上准备 Node.js 20 或更高版本，执行 `npm ci`，将 Linux x86_64 版 Mihomo 放在 `bin/mihomo-linux-amd64` 并赋予执行权限。准备好 `runtime/web-password` 后，可运行 `CLASH_WEB_PASSWORD=你的密码 node server.js`。需要完整便携目录时，请使用发行包。
+源码仓库不包含 Node.js、Mihomo 二进制或 npm 依赖。在 Linux x86_64 上准备 Node.js 20 或更高版本，并将 Linux x86_64 版 Mihomo 放到 `bin/mihomo-linux-amd64`：
 
-## 来源
+```bash
+npm ci
+chmod +x bin/mihomo-linux-amd64
+mkdir -p runtime
+chmod 700 runtime
+umask 077
+printf '%s' '替换成你的管理密码' > runtime/web-password
+node server.js
+```
 
-网页管理器基于本地参考项目 clash-web-manager；小蓝猫图标来自 [Cat Clash](https://github.com/qia7767/cat-clash-verge-portable)。内核为 [Mihomo](https://github.com/MetaCubeX/mihomo)，Node.js 和其他依赖各自适用其许可证。GeoIP 数据包含 MaxMind 创建的 GeoLite2 数据，详见 [MaxMind](https://www.maxmind.com/)。
+如需开箱即用的便携目录，请使用发行包。
+
+## 当前范围
+
+目前支持 Clash YAML 文件和 HTTPS 订阅，不支持通用订阅自动转换。系统代理、TUN 管理和开机自启尚未集成。
+
+## 来源与致谢
+
+网页管理器基于本地参考项目 `clash-web-manager`；小蓝猫图标来自 [Cat Clash](https://github.com/qia7767/cat-clash-verge-portable)，代理内核使用 [Mihomo](https://github.com/MetaCubeX/mihomo)。第三方组件与许可信息见 [THIRD_PARTY.md](THIRD_PARTY.md)。
