@@ -59,4 +59,7 @@ const server=http.createServer(async(req,res)=>{try{
  if(req.method==='POST'&&u.pathname==='/api/close-connection'){let b=await body(req);if(typeof b.id!=='string'||!/^[a-zA-Z0-9-]{1,80}$/.test(b.id))throw Error('连接 ID 无效');return send(res,200,await core('/connections/'+b.id,'DELETE'))}
  send(res,404,{error:'未找到'})
  }catch(e){send(res,400,{error:e.message||'操作失败'})}});
-server.listen(port,bind,()=>console.log(`Clash 管理页面：http://${bind}:${port} （使用 CLASH_WEB_PASSWORD 登录）`));for(const sig of ['SIGINT','SIGTERM'])process.on(sig,async()=>{await stop();server.close(()=>process.exit(0))});
+const pidFile=path.join(data,'manager.pid');
+server.listen(port,bind,()=>{safeWrite(pidFile,String(process.pid)+'\n');console.log(`Clash 管理页面：http://${bind}:${port}`)});
+process.on('exit',()=>{try{if(fs.readFileSync(pidFile,'utf8').trim()===String(process.pid))fs.unlinkSync(pidFile)}catch{}});
+for(const sig of ['SIGINT','SIGTERM'])process.on(sig,async()=>{await stop();server.close(()=>process.exit(0))});

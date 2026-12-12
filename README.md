@@ -14,7 +14,7 @@ printf '%s' '替换为自己的强密码' > runtime/web-password
 ./start.sh
 ```
 
-浏览器访问 `http://Linux机器IP:8787`。也可通过 `CLASH_WEB_PASSWORD` 环境变量设置密码，它优先于密码文件。密码文件存在但为空时无需登录；密码文件不存在时程序拒绝启动。前台运行时按 Ctrl+C 停止。后台运行：`nohup ./start.sh > runtime/manager.log 2>&1 < /dev/null &`。迁移时复制整个目录；`runtime/` 包含订阅地址、配置和密码，应妥善保护。
+浏览器访问 `http://Linux机器IP:8787`。也可通过 `CLASH_WEB_PASSWORD` 环境变量设置密码，它优先于密码文件。密码文件存在但为空时无需登录；密码文件不存在时程序拒绝启动。`./start.sh` 前台运行，按 Ctrl+C 停止；`./stop.sh` 停止当前目录的管理器；`./restart.sh` 停止后在后台启动，日志写入 `runtime/manager.log`。停止或重启管理器也会停止它启动的内核。迁移时复制整个目录；`runtime/` 包含订阅地址、配置和密码，应妥善保护。
 
 默认管理端口 8787，控制接口默认监听所有 IPv4 地址的 19090，代理混合端口 7893 且默认不允许局域网代理。管理端口、监听地址和控制端口可分别用 `CLASH_WEB_PORT`、`CLASH_WEB_HOST`、`CLASH_CONTROLLER_PORT` 设置。HTTP 不加密密码或订阅内容，应仅用于可信网络，远程访问请使用 SSH 隧道或 HTTPS 反向代理。
 
